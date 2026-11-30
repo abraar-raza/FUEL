@@ -130,6 +130,9 @@ def grid(mean, lo, hi, gpus=("H100", "A100"), fname="final_grid", title=None,
                     ax.plot(mx, my, "o", ms=8, mfc=col, mec=edge, mew=1.2, zorder=3)
                 if frontier:
                     f = pareto(xs, ys)
+                    if len(f) == 1:   # one setting beats all others on both axes: halo it instead of a line
+                        ax.plot(xs[f[0]], ys[f[0]], "o", ms=20, mfc=CHUNK_COLOR[CHUNKS[f[0]]], mec="none",
+                                alpha=0.3, zorder=2.8)
                     ax.plot([xs[i] for i in f], [ys[i] for i in f], ls, color=INK2, lw=1.2, zorder=1)
                 if x == "request_throughput_rps":   # offered request rate this GPU ran at
                     rate = mean.loc[(gpu, model, ds, "2048"), "request_rate"]
@@ -175,6 +178,8 @@ def grid(mean, lo, hi, gpus=("H100", "A100"), fname="final_grid", title=None,
                                 label=GPU_NAME["A100"])}
     if len(gpus) == 1:   # the title names the GPU; SLO lines are labelled on the plot
         handles.append(Line2D([], [], ls=GPU_STYLE[gpus[0]][1], lw=1.2, color=INK2, label="Pareto frontier"))
+        handles.append(Line2D([], [], marker="o", ls="", ms=20, mfc=INK2, mec="none", alpha=0.3,
+                              label="single-point Pareto frontier"))
     else:                # both GPUs: the entries are the key to solid vs dashed frontier
         handles += [gpu_handle[g] for g in gpus]
     fig.legend(handles=handles, loc="outside lower center", ncol=4, frameon=False, labelcolor=INK2)
